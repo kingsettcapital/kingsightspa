@@ -134,10 +134,8 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   /** Env flag only — drives notification polling regardless of role. */
   private readonly mortgageEnabled = environment.showMortgage !== false;
 
-  /** Env flag, or admin. */
-  readonly showAiAssistant = computed(() =>
-    this.accessControl.isFeatureVisible(environment.showAiAssistant),
-  );
+  /** Env flag only — hidden for everyone when off (including admin). */
+  readonly showAiAssistant = computed(() => environment.showAiAssistant === true);
 
   /** Admin only — also visible in UAT when the env flag is off. */
   readonly showUserManagement = computed(() => this.accessControl.canAccessUserManagement());

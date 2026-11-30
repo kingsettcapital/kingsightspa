@@ -7,7 +7,7 @@ export const environment: Environment = {
   apiUrl: 'https://kingsightuatapi.kingsettcapital.com/',
   managementSummaryEnabled: false, // staging alias; UAT build uses environment.uat.ts
   showHomeCapitalAndDataExplorer: true,
-  showAiAssistant: false, // staging = UAT
+  showAiAssistant: false,
   showUserManagement: false, // staging = UAT
   azureConfig: {
     clientId: 'e32db1db-4cd9-4853-aa46-69cd1d63f8d7',

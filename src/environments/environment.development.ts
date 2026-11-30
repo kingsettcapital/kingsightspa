@@ -7,7 +7,7 @@ export const environment: Environment = {
   // apiUrl: 'http://localhost:7140/',
   managementSummaryEnabled: true,
   showHomeCapitalAndDataExplorer: true,
-  showAiAssistant: true,
+  showAiAssistant: false,
   showUserManagement: true,
   showMortgage: true,
   azureConfig: {
