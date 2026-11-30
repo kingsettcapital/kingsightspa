@@ -22,7 +22,12 @@ interface CmhcHost {
 /** The hosted report's own functions the page calls. */
 interface CmhcReportWindow extends Window {
   __cmhcShow?: (view: string) => void;
+  /** Redraws on a newer pipeline; false while a pop-up is open (try again later). */
+  __cmhcRefresh?: (pipeline: CmhcPipelineDto) => boolean;
 }
+
+/** How often an open dashboard checks DealPath for changes. */
+const REFRESH_MS = 2 * 60 * 1000;
 
 declare global {
   interface Window {
@@ -54,6 +59,14 @@ export class CmhcDashboardComponent implements OnInit {
   private report: CmhcReportWindow | null = null;
   /** The frame is drawn only once window.__cmhcHost is in place for the report to read. */
   protected readonly hostReady = signal(false);
+  private refreshTimer: ReturnType<typeof setInterval> | null = null;
+  private refreshing = false;
+  private lastRefresh = 0;
+  /** A newer pipeline the report couldn't take yet (a pop-up was open). */
+  private waiting: CmhcPipelineDto | null = null;
+  private readonly onVisible = (): void => {
+    if (!document.hidden && Date.now() - this.lastRefresh > REFRESH_MS) void this.refresh();
+  };
 
   constructor() {
     this.router.events
@@ -62,7 +75,10 @@ export class CmhcDashboardComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => this.showCurrentPage());
+    document.addEventListener('visibilitychange', this.onVisible);
     this.destroyRef.onDestroy(() => {
+      this.stopRefresh();
+      document.removeEventListener('visibilitychange', this.onVisible);
       delete window.__cmhcHost;
       this.report = null;
     });
@@ -77,6 +93,7 @@ export class CmhcDashboardComponent implements OnInit {
   }
 
   async reload(): Promise<void> {
+    this.stopRefresh();
     this.report = null;
     await this.load();
   }
@@ -111,9 +128,41 @@ export class CmhcDashboardComponent implements OnInit {
       ready: (win) =>
         this.zone.run(() => {
           this.report = win as CmhcReportWindow;
+          this.startRefresh();
         }),
       failed: (message) => this.zone.run(() => this.dataService.fail(message)),
     };
+  }
+
+  /** Keeps an open dashboard current with DealPath (polled; paused while the browser tab is hidden). */
+  private startRefresh(): void {
+    this.stopRefresh();
+    this.lastRefresh = Date.now();
+    this.zone.runOutsideAngular(() => {
+      this.refreshTimer = setInterval(() => {
+        if (!document.hidden) void this.refresh();
+      }, REFRESH_MS);
+    });
+  }
+
+  private stopRefresh(): void {
+    if (this.refreshTimer) clearInterval(this.refreshTimer);
+    this.refreshTimer = null;
+    this.waiting = null;
+  }
+
+  private async refresh(): Promise<void> {
+    if (this.refreshing || !this.report?.__cmhcRefresh) return;
+    this.refreshing = true;
+    this.lastRefresh = Date.now();
+    try {
+      const next = (await this.dataService.refreshPipeline()) ?? this.waiting;
+      if (!next || !this.report?.__cmhcRefresh) return;
+      if (window.__cmhcHost) window.__cmhcHost.pipeline = next;
+      this.waiting = this.report.__cmhcRefresh(next) ? null : next;
+    } finally {
+      this.refreshing = false;
+    }
   }
 
   private currentPage(): CmhcPage | null {

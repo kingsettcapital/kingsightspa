@@ -138,8 +138,9 @@
       host.navigate(v);
     };
 
-    try {
-      var p = host.pipeline;
+    /* Loads a pipeline the same way an upload does. The report's render ends on setView('overview'); while
+       `booting` is set, that shows KingSight's current tab instead of navigating away from it. */
+    function feed(p) {
       var map = window.autoMap(p.columns);
       var nameIdx = map.name;
       var links = (p.links || []).map(function (l) {
@@ -164,10 +165,18 @@
       // A live dashboard reloads all day; the report's "this date was already recorded" notice is for uploads.
       var hist = window.HIST;
       var sameDay = !!(hist && hist.snapshots && hist.snapshots.some(function (s) { return s.asOf === p.asOf; }));
-      var ok = window.buildFromMapping();
+      booting = true;
+      try {
+        var ok = window.buildFromMapping();
+      } finally {
+        booting = false;
+      }
       if (sameDay) window.HIST_NOTICE = '';
-      booting = false;
-      if (!ok) {
+      return ok;
+    }
+
+    try {
+      if (!feed(host.pipeline)) {
         host.failed('The live pipeline is missing columns the dashboard needs.');
         return;
       }
@@ -178,6 +187,23 @@
       booting = false;
       console.error(e);
       host.failed('The dashboard could not be built from the live pipeline.');
+      return;
     }
+
+    /* Newer DealPath data for a page left open (the page polls the API). Redraws in place: same tab, same
+       person picked, same scroll position. Returns false — try again later — while a pop-up is open, so a
+       list the user is reading doesn't change under them. */
+    window.__cmhcRefresh = function (p) {
+      if (document.querySelector('.modal-ov.open')) return false;
+      var x = window.scrollX;
+      var y = window.scrollY;
+      try {
+        feed(p);
+      } catch (e) {
+        console.error(e);
+      }
+      window.scrollTo(x, y);
+      return true;
+    };
   };
 })();

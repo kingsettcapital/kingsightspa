@@ -10,7 +10,7 @@ export const environment: Environment = {
   mockUserRole: UserRole.Administrator,
   managementSummaryEnabled: true,
   showHomeCapitalAndDataExplorer: true,
-  showAiAssistant: true,
+  showAiAssistant: false,
   showUserManagement: true,
   azureConfig: {
     clientId: 'e32db1db-4cd9-4853-aa46-69cd1d63f8d7',
