@@ -55,10 +55,10 @@ const NO_ACCESS: CmhcMyAccessDto = {
 
 /**
  * CMHC sub-role-based access (page matrix in the Navigation & Role-Based Access requirements):
- * - Admin → every page, every loan
+ * - Admin (sub-role, or the app's Admin role) → every page, every loan
  * - Underwriter → Overview, Fundings, Underwriter (own only), Capacity, Pools, Data Issues, Methodology
  * - Originator → Overview, Fundings, Originator (own only), Capacity, Pools, Data Issues, Methodology
- * - Reviewer → Reviewer page only, all underwriters' loans
+ * - Reviewer → Fundings and Reviewer, all loans (Fundings is open to the whole team: MMG issue tracker, 2026-11-24)
  * - Several roles → combined pages. Pages switched off by config (Timelines, Renewals, FFA; Capacity by
  *   environment flag) stay hidden for everyone.
  * Loan filtering itself happens in the API (ACC-08); this only decides what is shown.
@@ -90,6 +90,7 @@ export class CmhcAccessService {
         allowed.add('originator');
       }
       if (a.roles.includes('Reviewer')) {
+        allowed.add('fundings');
         allowed.add('reviewer');
       }
     }

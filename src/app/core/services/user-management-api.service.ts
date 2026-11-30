@@ -34,9 +34,9 @@ export type UserSaveRequest = {
   roleId: number;
 };
 
-/** CMHC dashboard sub-roles; Admin comes from the app role. */
-export type CmhcRoleName = 'Underwriter' | 'Reviewer' | 'Originator';
-export const CMHC_ROLE_NAMES: readonly CmhcRoleName[] = ['Underwriter', 'Reviewer', 'Originator'];
+/** MMG dashboard sub-roles. Admin sees every page and every loan (the app's Admin role does too). */
+export type CmhcRoleName = 'Admin' | 'Underwriter' | 'Reviewer' | 'Originator';
+export const CMHC_ROLE_NAMES: readonly CmhcRoleName[] = ['Admin', 'Underwriter', 'Reviewer', 'Originator'];
 
 export type CmhcUserAccessDto = {
   userId: number;

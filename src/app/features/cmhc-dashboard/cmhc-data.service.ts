@@ -106,6 +106,23 @@ export class CmhcDataService {
     }
   }
 
+  /**
+   * Fetches the pipeline again for a dashboard that stays open: DealPath edits reach the database within
+   * minutes, but the page only read it once. Returns the new pipeline when its rows changed, otherwise null
+   * (also on a failed fetch: the page keeps showing what it has and tries again next time).
+   */
+  async refreshPipeline(): Promise<CmhcPipelineDto | null> {
+    try {
+      const next = await firstValueFrom(this.api.getPipeline());
+      const current = this.pipeline();
+      if (current && JSON.stringify(current.rows) === JSON.stringify(next.rows)) return null;
+      this.pipeline.set(next);
+      return next;
+    } catch {
+      return null;
+    }
+  }
+
   fail(message: string): void {
     this.error.set(message);
   }
