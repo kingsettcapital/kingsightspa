@@ -258,9 +258,9 @@ export class UserManagementComponent implements OnInit {
   cmhcRolesLabel(user: UserDto): string {
     const a = this.cmhcAccess()[user.userId];
     if (!a?.roles?.length) {
-      // CMHC role with no sub-role = CMHC section admin.
+      // A CMHC user with no sub-role can't open the MMG Dashboard; flag it so an admin assigns one.
       const role = (user.roleName ?? '').trim().toLowerCase();
-      return role === 'cmhc' || role === 'cmhc user' ? 'CMHC Admin (all loans)' : '';
+      return role === 'cmhc' || role === 'cmhc user' ? 'No sub-role (no access)' : '';
     }
     return a.roles.join(', ') + (a.linkedName ? ` (${a.linkedName})` : '');
   }

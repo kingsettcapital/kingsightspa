@@ -6,7 +6,7 @@ export const environment: Environment = {
   apiUrl: 'https://kingsightapi.kingsettcapital.com/',
   managementSummaryEnabled: true,
   showHomeCapitalAndDataExplorer: true,
-  showAiAssistant: true,
+  showAiAssistant: false,
   showUserManagement: true,
   showMortgage: true,
   azureConfig: {

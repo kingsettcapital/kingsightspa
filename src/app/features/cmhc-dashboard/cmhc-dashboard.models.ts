@@ -31,8 +31,8 @@ export interface CmhcReportStateDto {
   updatedBy?: string | null;
 }
 
-/** CMHC sub-roles (User Management). Admin is the app-level role. */
-export type CmhcRole = 'Underwriter' | 'Reviewer' | 'Originator';
+/** MMG dashboard sub-roles (User Management). The app-level Admin role also counts as Admin. */
+export type CmhcRole = 'Admin' | 'Underwriter' | 'Reviewer' | 'Originator';
 
 /** GET api/CmhcDashboard/access/me */
 export interface CmhcMyAccessDto {

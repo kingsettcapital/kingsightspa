@@ -6,7 +6,7 @@ export const environment: Environment = {
   apiUrl: 'https://kingsightuatapi.kingsettcapital.com/',
   managementSummaryEnabled: true,
   showHomeCapitalAndDataExplorer: true,
-  showAiAssistant: false, // UAT only
+  showAiAssistant: false,
   showUserManagement: false, // UAT only
   azureConfig: {
     clientId: 'e32db1db-4cd9-4853-aa46-69cd1d63f8d7',
